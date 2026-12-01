@@ -113,7 +113,7 @@ def main() -> int:
         return 1
     print(
         "Control gate PASSES on mean recall per control. Note the gate is the "
-        "PROPOSED SPEC amendment, not yet enacted; see STATUS.md."
+        "PROPOSED SPEC amendment, not yet enacted; see DECISIONS.md."
     )
     return 0
 

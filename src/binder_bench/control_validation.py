@@ -87,7 +87,7 @@ CONTROL_EPITOPES = {
 #: (both at 0.320). The floor is deliberately left at 0.40 rather than retuned,
 #: because moving a threshold after seeing what it decides is exactly what this
 #: project forbids. Whether a mean-based gate with a 1.34x margin is the gate
-#: the project owner wants is her open decision; see STATUS.md.
+#: the project owner wants is an open decision; see the 2026-12-01 entry in DECISIONS.md.
 MIN_EPITOPE_RECALL = 0.40
 
 
