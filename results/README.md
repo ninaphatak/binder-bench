@@ -59,9 +59,22 @@ confidence in general.
 
 ## What the positive controls say about the metrics
 
-Two known binders were folded identically to the designs. Both reproduce their
-crystallographic binding mode, at 6.6x to 11.1x enrichment over chance against
-epitopes computed from PDB 1IVO and 1YY9, so the pipeline is sound.
+Two known binders were folded identically to the designs. Both recover their
+crystallographic epitope well above chance, against reference sets computed
+from PDB 1IVO and 1YY9, so the pipeline is sound. Recomputed 2026-12-01 by
+`scripts/verify_controls.py`, which is the reproducible source for these
+numbers:
+
+| control | epitope recall across 5 models | mean | chance | enrichment on the mean |
+|---|---|---|---|---|
+| Human EGF | 0.674 to 0.860 | 0.772 | 0.078 | 9.9x |
+| Cetuximab scFv | 0.320 to 0.800 | 0.536 | 0.122 | 4.4x |
+
+Human EGF is the cleaner control: it also reaches precision 0.56 to 0.79, so it
+finds the epitope without over-predicting the interface. Cetuximab scFv reaches
+precision 0.11 to 0.24, meaning it finds the right patch inside a predicted
+interface roughly three times too large, and its recall is model-dependent in a
+way Human EGF's is not.
 
 Both nevertheless score as non-binders:
 

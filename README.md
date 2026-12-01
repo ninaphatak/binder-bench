@@ -81,9 +81,13 @@ confidence metrics in general.
 
 ## What the positive controls show
 
-Two known EGFR binders were folded through the identical pipeline. Both reproduce
-their crystallographic binding mode, at 6.6x to 11.1x epitope enrichment over
-chance against PDB 1IVO and 1YY9, which is what validates the pipeline.
+Two known EGFR binders were folded through the identical pipeline. Both recover
+their crystallographic epitope well above chance, against reference sets from
+PDB 1IVO and 1YY9, which is what validates the pipeline. Human EGF recovers
+0.674 to 0.860 of its epitope across the five models (mean 0.772 against a
+chance baseline of 0.078, so 9.9x). Cetuximab scFv recovers 0.320 to 0.800
+(mean 0.536 against 0.122, so 4.4x) and over-predicts the interface, with
+precision 0.11 to 0.24. Reproduce with `scripts/verify_controls.py`.
 
 Both nevertheless score as non-binders.
 

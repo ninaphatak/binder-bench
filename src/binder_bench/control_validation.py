@@ -74,12 +74,20 @@ CONTROL_EPITOPES = {
 
 #: Recall a control must reach for the pipeline to be considered sound.
 #:
-#: Measured values are 0.70 to 0.84 across the five Human_EGF models and 0.72
-#: for Cetuximab_scFv, against a chance baseline of 0.08 for a random surface
-#: patch of the same size. 0.40 therefore sits far below every observed value
-#: and far above chance, so it catches a genuinely broken pipeline (a flipped
-#: chain order, a malformed alignment folded as one chain) without tripping on
-#: the ordinary variation between models.
+#: Recomputed 2026-12-01 by `scripts/verify_controls.py` over the stored
+#: structures. Human_EGF: recall 0.674 to 0.860, mean 0.772, chance 0.078.
+#: Cetuximab_scFv: recall 0.320 to 0.800, mean 0.536, chance 0.122. The gate
+#: compares the MEAN per control, so both pass, Human_EGF at 1.93x this floor
+#: and Cetuximab_scFv at 1.34x.
+#:
+#: NOTE, and it is the reason this comment was rewritten: the earlier version
+#: of these numbers (0.70 to 0.84 and a flat 0.72) predated a revision of the
+#: reference epitope sets and was never recomputed, so it understated the
+#: spread. Two of Cetuximab_scFv's five models individually fall BELOW 0.40
+#: (both at 0.320). The floor is deliberately left at 0.40 rather than retuned,
+#: because moving a threshold after seeing what it decides is exactly what this
+#: project forbids. Whether a mean-based gate with a 1.34x margin is the gate
+#: the project owner wants is her open decision; see STATUS.md.
 MIN_EPITOPE_RECALL = 0.40
 
 
