@@ -70,9 +70,12 @@ Both nevertheless score as non-binders:
 | Human EGF | 7.6 nM | 21.92 | 0.0123 | 55% / 52% of designs |
 | Cetuximab scFv | 6.6 nM | 26.58 | 0.0000 | 7% / 0% of designs |
 
-Cetuximab, a licensed drug, scores below **every one** of the 378 designs on
-ipSAE. A confidence filter applied to these two molecules would have discarded
-both.
+Cetuximab, the binding fragment of a licensed drug, sits at the **bottom of the
+ipSAE ranking**: no design scores lower, and 60 of the 378 tie with it at
+exactly 0.0000. That tie is the sharper fact. ipSAE assigns its floor value to
+61 of the 380 folded molecules, a 6.6 nM binder among them, so it does not rank
+the bottom sixth of the library at all. A confidence filter applied to these two
+controls would have discarded both.
 
 ## Caveats that belong in any writeup
 
