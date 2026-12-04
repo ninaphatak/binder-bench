@@ -7,32 +7,30 @@ Compute backend: **Modal**.
 
 ## Working context
 
-You are working for **the project owner**, a researcher in **[redacted]'s
-computational chemistry lab at [redacted]**. This matters operationally in four ways.
+You are working for the **project owner**, an academic researcher. This matters
+operationally in four ways.
 
 **MD protocol.** Use the published binder-validation convention (Step 4), not
-a protocol invented here and not the [redacted] lab's. The lab's conventions are
-tuned for protein-nucleic acid complexes; this is protein-protein, so most of
-what transfers is solvent and ion treatment. If the project owner can get the lab's setup
-cheaply it is worth recording for comparability, but it is not a dependency and
-must not block Step 4.
+a protocol invented here and not a local group convention. A convention tuned
+for protein-nucleic acid complexes does not transfer: this is protein-protein,
+so most of what carries over is solvent and ion treatment. If an existing local
+setup can be had cheaply it is worth recording for comparability, but it is not
+a dependency and must not block Step 4.
 
-**Compute options beyond Modal.** [redacted] provides institutional HPC (institutional HPC),
-and the [redacted] lab has its own allocation and trajectory-generation capacity.
-Modal is the default here because it needs no queue and is fast to stand up,
-but for Step 4's long MD an institutional allocation may be much cheaper. Raise
-this with the project owner before assuming Modal for Step 4.
+**Compute options beyond Modal.** An institutional HPC cluster is available,
+with a group allocation and trajectory-generation capacity. Modal is the
+default here because it needs no queue and is fast to stand up, but for Step 4's
+long MD an institutional allocation may be much cheaper. Raise this with the
+project owner before assuming Modal for Step 4.
 
 **Model weights eligibility.** Academic affiliation affects access. AlphaFold 2
 and ColabFold weights are openly licensed and fine to use. AlphaFold 3 weights
 require an application and are restricted to non-commercial academic use, which
-the [redacted] affiliation satisfies should AF3 ever be wanted. Record which weights
-were used, and under which license, in the run provenance.
+an academic affiliation satisfies should AF3 ever be wanted. Record which
+weights were used, and under which license, in the run provenance.
 
-**Attribution.** Figures, preprint and repo carry the [redacted] affiliation. This is
-the project owner's own first-author project, independent of the lab's other work, so do
-not describe it as a [redacted] lab output. It is her project, conducted while in
-the lab.
+**Attribution.** This is an independent first-author project, separate from the
+group's other work, so do not describe it as a group output.
 
 ---
 
@@ -568,9 +566,9 @@ default, with the citation. A cited protocol is not a judgment call a reviewer
 can question.
 
 Deviate only with a recorded reason in `DECISIONS.md`. Do not invent settings,
-and do not block on obtaining the [redacted] lab's protocol.
+and do not block on obtaining a local group protocol.
 
-**Engine and compute target. REVISED 2026-11-09: GROMACS on [redacted] institutional HPC, not
+**Engine and compute target. REVISED 2026-11-09: GROMACS on the institutional HPC cluster, not
 Modal.** Arithmetic: the 378-design fold is roughly 20 GPU-hours, while this
 triage tier is 40 complexes x 5 replicas = **200 jobs** of 10 ns on a solvated
 complex of roughly 50,000 to 80,000 atoms, which is about an order of magnitude

@@ -43,3 +43,6 @@ data/*.zip
 # agent worktrees and local session state
 .claude/
 .pytest_cache/
+
+# source papers and other large binaries: never tracked
+*.pdf

@@ -224,9 +224,6 @@ molecular dynamics triage step that has not been started.
 
 ## Attribution
 
-the project owner, [redacted]. This is an independent first-author project, conducted while in
-[redacted]'s lab, and is not a [redacted] lab output.
-
 `vendor/ipsae.py` is the Dunbrack lab's ipSAE implementation, MIT licensed, with
 its license retained at `vendor/IPSAE_LICENSE`.
 
