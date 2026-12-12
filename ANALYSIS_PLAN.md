@@ -274,3 +274,150 @@ set, which the table in section 2 shows is the real constraint on the whole step
   seeing the data they affect.
 - Reporting a pooled-arm headline number (moot: no arm labels exist).
 - Reporting a single-replica MD result.
+
+---
+
+## 6. Reconciliation with Adaptyv Bio's own published analysis
+
+**Added 2026-12-11. This section is explicitly POST HOC and carries no
+confirmatory weight.** It is a diagnostic whose job is to explain a
+disagreement with an external published result. Sections 1 through 5 are
+unchanged by it, and nothing specified here may enter a headline claim.
+
+### The disagreement
+
+Adaptyv Bio's own lessons preprint (`data/raw/2025.04.17.648362v2.full.pdf`,
+bioRxiv 2025.04.17.648362v2) reports in its Table 2 a ROC AUC for binding
+computed on the **400 selected designs** of Round 2. Their values:
+`esm_pll` 0.72, `fident_pdb` 0.68, `alntmscore_pdb` 0.66, `plddt` 0.66,
+`evalue_pdb` 0.64, `similarity_check` 0.64, **`iptm` 0.64**.
+
+binder-bench reports, for the same named metric on nearly the same designs,
+`iptm` AUC **0.4843** with a bootstrap 95% CI of **[0.4022, 0.5679]**
+(`results/tables/claim_a_discrimination.csv`, secondary metric S2). Their 0.64
+lies outside that interval. This is a contradiction, not a rounding difference,
+and it concerns an already-published repository.
+
+### Three candidate causes, stated before any reconciliation statistic
+
+1. **Denominator.** They evaluate 400 selected designs. Section 1 of this plan
+   fixes the primary population at the **378 expressed** designs, because a
+   design that was never physically made cannot be said to have failed at
+   binding. Adaptyv's own release records those 22 as `binding_call_raw =
+   "unknown"`, not as `"false"`. If non-expression correlates with low
+   confidence, scoring the 22 as non-binders manufactures apparent
+   discrimination out of expression failure.
+2. **Whose predictions.** Their numbers may be the competition-era predictions
+   supplied with each submission rather than a uniform re-prediction. Ours are
+   uniformly re-predicted under one pipeline, which is the point of the project.
+3. **Binder definition.** They report 60 binders; this project counts 53 in
+   Round 2 after removing the 2 positive controls.
+
+### Disclosure, so this section is not mistaken for pre-registration
+
+On 2026-12-11, **before this section was written**, the group medians of
+Adaptyv's own supplied `iptm_adaptyv`, `pae_interaction_adaptyv` and
+`plddt_adaptyv` were inspected across three groups (the 22 non-expressing, the
+325 expressed non-binders, the 53 expressed binders). That is a
+metric-versus-outcome inspection. By the standard this plan sets for itself in
+section 1a, it therefore disqualifies everything below from being confirmatory.
+
+This is recorded rather than concealed, and it costs little, because the
+inferential target here is **the explanation of a surprise already observed**.
+An explanation of a known discrepancy cannot be pre-registered in the sense
+section 1 means. What can be fixed in advance, and is fixed below, is the
+decision rule, so the conclusion is not selected after seeing which framing
+flatters the project.
+
+The primary analysis is untouched. It was pre-registered on 2026-11-11 and
+computed afterwards; nothing done on 2026-12-11 can act backwards on it.
+
+### The 2x2 that separates cause 1 from cause 2
+
+Four AUCs, one table, all reported whatever they show:
+
+|  | population 378 expressed | population 400 selected, the 22 scored as non-binders |
+|---|---|---|
+| **Adaptyv's supplied `iptm_adaptyv`** | cell A | cell B |
+| **our re-predicted `iptm`** | cell C = 0.4843, already computed | cell D, needs the 22 folds |
+
+- Cell B against their published 0.64 says whether their analysis is
+  reproducible from the public release at all.
+- Cell B against cell A isolates the **denominator** effect, holding the
+  predictions fixed.
+- Cell A against cell C isolates the **predictions** effect, holding the
+  population fixed.
+- Cell D is the same quantity as cell B under our own pipeline, and is the only
+  cell requiring new compute.
+
+Each cell gets a bootstrap 95% CI over 10,000 resamples, seed recorded in
+`DECISIONS.md`, tie handling identical to the primary.
+
+**On the hard rule.** `CLAUDE.md` forbids using a confidence score computed by
+anyone else as our prediction. That rule is not relaxed here and cells A and B
+are not predictions of ours: they are a reproduction of someone else's analysis,
+reported as such, in a subsection about their numbers. No value from row one may
+appear in a Claim A or Claim B statement, in `results/tables/`, or in any
+abstract or summary of this project's findings.
+
+### The mechanism test
+
+The denominator story is a causal claim: that the 22 non-expressing designs
+score worse than designs that were made and failed to bind. Tested directly,
+not inferred from the AUC gap:
+
+- AUC separating the **22 non-expressing** from the **325 expressed
+  non-binders**, with a bootstrap CI, on both `iptm_adaptyv` and our `iptm`.
+- An AUC near 0.5 means the 22 are unremarkable and the denominator cannot be
+  the cause, whatever the 2x2 shows.
+- An AUC far above 0.5 means non-expression is predictable from interface
+  confidence, which is a finding in its own right and is the mechanism.
+
+### Pre-specified interpretation, fixed now
+
+Let `d` be cell B minus cell A, the denominator effect on Adaptyv's own scores.
+
+- **`d` >= 0.10 and the mechanism-test CI excludes 0.5:** the denominator
+  explains the disagreement. The reported conclusion is that the published
+  ipTM discrimination on this dataset is substantially attributable to
+  expression failure rather than to binding, and that the 378-design estimate
+  is the one that answers the binding question. This is the outcome that makes
+  the project's exclusion rule a contribution rather than a technicality.
+- **`d` < 0.05, or the mechanism-test CI includes 0.5:** the denominator does
+  not explain it. Causes 2 and 3 remain open and are reported as open. No
+  further compute is spent on this without a new decision.
+- **`d` between 0.05 and 0.10:** partial attribution. Report the interval and
+  say plainly that the denominator accounts for part of the gap and the
+  remainder is unexplained.
+
+Reported regardless of which outcome occurs. Choosing among these after seeing
+the numbers is the forking path this plan exists to prevent.
+
+### The 22 folds
+
+- **Scope.** The 22 non-expressing designs, sequences already present in
+  `data/designs.parquet`, 5 models each, identical pipeline to Step 2: same
+  ColabFold version, same model set, same `pair_mode`, same target construct,
+  same recycles. Any forced deviation is recorded in `DECISIONS.md` before the
+  run. A pipeline difference here would confound cell D with pipeline drift and
+  destroy the only cell the compute buys.
+- **Cost.** 22 designs at the measured $0.126 per design, about **$2.80**,
+  against $212 remaining of the recorded budget.
+- **Standing.** This changes the denominator, which section 5 lists as an
+  invalidating act when done to the primary claim. It is permitted here only
+  because the primary population stays 378 and cell D is reported in this
+  section alone. `SPEC.md` section 1 and section 5 of this plan are not amended.
+- **Blocked.** Requires a working payment method on the compute account.
+
+### `esm_pll`, the metric this project never tested
+
+Their best metric at 0.72 is a protein language model pseudo-log-likelihood and
+it appears nowhere in `results/tables/claim_a_discrimination.csv`. The preprint
+further reports that ESM3 and ESM C log-probabilities track binding categories
+while ESM2 does not. Two consequences, both recorded here rather than acted on:
+
+- A reviewer will ask why the best published metric on this dataset was not
+  evaluated. The answer must be in the paper.
+- Any future evaluation of `esm_pll` on the 378 is a **new pre-registration**,
+  written before the metric is computed against outcomes, not an extension of
+  this section.
