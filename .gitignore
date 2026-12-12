@@ -46,3 +46,6 @@ data/*.zip
 
 # source papers and other large binaries: never tracked
 *.pdf
+
+# design docs: intentionally untracked, by instruction 2026-12-11
+design/
