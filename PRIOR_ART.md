@@ -153,3 +153,57 @@ deviation: replicas over length, because a single trajectory crossing a barrier
 by luck does not reproduce. Force field, water model, salt, minimisation,
 equilibration, integrator and cutoff settings are taken unchanged from
 UnibindMD so the comparison stays citable.
+
+## 4. Adaptyv Bio's own lessons preprint (bioRxiv 2025.04.17.648362v2)
+
+**Added 2026-12-11, late and after publication of this repository's result.
+This is the closest prior art that exists and its absence until now was a
+defect.** It analyses the same two Adaptyv EGFR binder design competitions this
+project draws its data from, written by the organisers who generated that data.
+Local copy: `data/raw/2025.04.17.648362v2.full.pdf` (untracked, `*.pdf` is in
+`.gitignore`).
+
+### It reports Claim B, affinity ranking, before we did
+
+Their Figure 11 reports the absence of significant correlation between measured
+binding affinity and the metrics used to rank designs, the length-normalised
+ESM2 log-likelihood included, and the text states that current design and
+filtering strategies optimise for binding probability but not for affinity.
+That is Claim B, affinity ranking, published in April 2025 on this dataset.
+
+**Consequence for how Claim B must be worded.** This project did not discover
+the direction of that finding and may not present it as new. What it adds is
+interval estimation and pre-registration: Spearman -0.158 with a bootstrap 95%
+CI of [-0.449, +0.161] at n = 44 uncensored binders, on uniformly re-predicted
+scores, with the censoring rule fixed before the correlation was computed.
+Absence of significance is not evidence of absence; a reported interval is a
+different and stronger statement. Every Claim B sentence in this repository is
+to read as confirmation-with-an-interval, never as a new result.
+
+### It contradicts Claim A, binary discrimination, and the cause is not what we assumed
+
+Their Table 2 reports ROC AUC for binding on the 400 selected designs:
+`esm_pll` 0.72, `fident_pdb` 0.68, `alntmscore_pdb` 0.66, `plddt` 0.66,
+`evalue_pdb` 0.64, `similarity_check` 0.64, `iptm` 0.64. This project reports
+`iptm` AUC 0.4843 with a CI of [0.4022, 0.5679] on the 378 expressed designs,
+so their value falls outside our interval for the same named metric.
+
+`ANALYSIS_PLAN.md` section 6 pre-registered the decision rule and
+`scripts/reconcile_adaptyv.py` executes it. The result, in one line: **the
+denominator is not the cause and the predictions are.** Recomputing their own
+supplied scores from the public release gives AUC 0.6483 on the 400 and 0.6363
+on the 378, a denominator effect of +0.012, far below the 0.05 threshold at
+which section 6 allows the denominator any explanatory role. Their published
+0.64 reproduces. On the *same 378 designs with the same labels*, their supplied
+ipTM gives 0.6363 [0.554, 0.715] while our re-predicted ipTM gives 0.4843
+[0.402, 0.568]. The gap is 0.152 and it is entirely attributable to which
+pipeline produced the number.
+
+### `esm_pll`, their best metric, is absent from this project
+
+At 0.72 it outperforms every structural metric in their table, and the preprint
+additionally reports that ESM3 and ESM C log-probabilities track binding
+categories while ESM2 does not. This project never evaluated a protein language
+model score. A reviewer will ask why the best published metric on this dataset
+was not tested, and the paper must answer. Any future evaluation of it is a new
+pre-registration, written before the metric meets an outcome.
