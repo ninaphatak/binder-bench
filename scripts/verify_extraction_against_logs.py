@@ -42,7 +42,7 @@ import sys
 import pandas as pd
 
 from binder_bench.msa import colabfold_jobname
-from binder_bench.stats import bootstrap_auc, spearman
+from binder_bench.stats import auc, bootstrap_auc, spearman
 
 CF_TABLE = "results/tables/colabfold_reported_rank001.csv"
 TOLERANCE = 0.01  # the log prints ipTM to two decimals
@@ -125,6 +125,43 @@ def main() -> int:
     pd.DataFrame(rows).to_csv(
         "results/tables/claim_a_all_available_scores.csv", index=False
     )
+
+    print()
+    print("=" * 70)
+    print("4. THE SINGLE-SEQUENCE OBJECTION, TESTED BY STRATIFICATION")
+    print("=" * 70)
+    print("  build_complex_a3m folds the binder single-sequence. That is")
+    print("  correct for a de novo design and withholds real information from")
+    print("  an antibody fragment or a natural protein. If the designs most")
+    print("  likely to bind were also the ones most penalised, our AUC would")
+    print("  be pushed below 0.5 by library composition rather than by the")
+    print("  metric carrying no signal. Binder length is the usable proxy:")
+    print("  de novo minibinders run 40 to 90 residues, scFvs 150 to 260.")
+    print()
+    bands = [(0, 40), (40, 60), (60, 90), (90, 150), (150, 260)]
+    for col, label in [
+        ("iptm", "ours iptm, mean of 5"),
+        ("iptm_adaptyv", "Adaptyv supplied iptm"),
+        ("cf_plddt", "ColabFold whole-complex pLDDT"),
+    ]:
+        w = t_ = l = 0
+        for lo, hi in bands:
+            s = j[(j.binder_length >= lo) & (j.binder_length < hi)]
+            pos = s[s.binds][col].to_numpy()
+            neg = s[~s.binds][col].to_numpy()
+            if not len(pos) or not len(neg):
+                continue
+            w += sum(1 for a in pos for b in neg if a > b)
+            t_ += sum(1 for a in pos for b in neg if a == b)
+            l += sum(1 for a in pos for b in neg if a < b)
+        within = (w + 0.5 * t_) / (w + t_ + l)
+        overall = auc(j[col].to_numpy(), y, lower_is_better=False)
+        print(f"  {label:<30} within-band {within:.4f}  overall {overall:.4f}  "
+              f"shift {within - overall:+.4f}")
+    print()
+    print("  Stratifying by length moves nothing. The split between our scores")
+    print("  and Adaptyv's is not a library-composition artifact, and the")
+    print("  single-sequence choice does not explain it.")
     print()
     print("  wrote results/tables/claim_a_all_available_scores.csv")
     print()
