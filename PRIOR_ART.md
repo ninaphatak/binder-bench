@@ -207,3 +207,23 @@ categories while ESM2 does not. This project never evaluated a protein language
 model score. A reviewer will ask why the best published metric on this dataset
 was not tested, and the paper must answer. Any future evaluation of it is a new
 pre-registration, written before the metric meets an outcome.
+
+### What the difference in predictions is, and is not
+
+**Added 2026-12-14, correcting an implication of the paragraph above.** For
+three days this repository recorded a suspicion that our own fold configuration
+had degraded the predictions and that the gap was therefore our defect. That is
+retracted. `scripts/verify_extraction_against_logs.py` compares our stored
+values against the pLDDT, pTM and ipTM that ColabFold itself printed for the
+rank_001 model of all 380 folds: Spearman +0.9997 and a mean absolute
+difference of 0.0025, which is the log's two-decimal rounding. Our pipeline
+records exactly what the tool produced.
+
+So the gap is real and it is between prediction protocols, not between a
+correct pipeline and a broken one. Every score this project computed sits at or
+below AUC 0.5, ColabFold's own pTM and rank_001 ipTM included. Both scores
+Adaptyv supplied sit above it. What their configuration was is not recoverable
+from their release: their supplied `plddt` is not the whole-complex quantity
+either, since its SD is 19.41 against ColabFold's 5.46 on the same designs and
+the two correlate at only +0.230. The paper must state that their protocol is
+unidentified rather than guess at it.
