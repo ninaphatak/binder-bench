@@ -3,13 +3,18 @@
 **Does AlphaFold's interface confidence predict whether a designed protein binder
 actually binds?**
 
-In this dataset, no.
+Across the library as a whole, no.
 
 Designers routinely filter de novo binder libraries by interface confidence
 metrics, and BindCraft reports that interface PAE is a powerful binary predictor
 of binding. This benchmark tests that claim against experimental binding data,
 with the analysis pre-registered before any outcome was examined. All four
-metrics sit at chance.
+metrics sit at chance on the pre-registered population.
+
+**Read the two sections on design classes before quoting that number.** The
+library turns out to hold two kinds of design, and 37% of it was folded under a
+configuration that cannot represent it. That does not overturn the headline, and
+on one metric it points somewhere more interesting.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/figures/headline_dark.png">
@@ -35,7 +40,13 @@ non-binders?** No. Every 95% interval covers 0.5, and nothing survives
 Benjamini-Hochberg correction across the metric family.
 
 **Claim B, affinity ranking: does the score track dissociation constant among the
-designs that do bind?** No. Every 95% interval covers 0.
+designs that do bind?** No. Every 95% interval covers 0. **Adaptyv Bio reported
+this first**, in their own lessons preprint (bioRxiv 2025.04.17.648362v2,
+Figure 11), in April 2025 on this same dataset. This project confirms it and adds
+what that report lacked: an interval, a pre-registered censoring rule, and
+uniformly re-predicted rather than inherited scores. Absence of significance is
+not evidence of absence; a reported interval is a different claim. See
+[`PRIOR_ART.md`](PRIOR_ART.md) section 4.
 
 | metric | role | AUC | 95% CI | Spearman vs KD (n=44) | 95% CI |
 |---|---|---|---|---|---|
@@ -56,6 +67,71 @@ The result therefore **contradicts** BindCraft's claim that interface confidence
 is a strong binary predictor of binding, and **replicates** its claim that it does
 not track affinity. Both were originally asserted from box plots without interval
 estimates. Both now have intervals.
+
+## The library holds two design classes, and we cannot fold the one that binds
+
+**Exploratory, discovered after the pre-registered analysis was complete, and
+reported because it is a disclosure obligation rather than a result.**
+
+Cysteine count splits this library cleanly in two. 239 designs carry fewer than
+four cysteines: de novo helical bundles with no natural homologs. 139 carry four
+or more: disulfide-stabilised EGF-domain mimetics.
+
+| cysteines | designs | binders | hit rate | our binder pLDDT | Adaptyv's pLDDT |
+|---|---|---|---|---|---|
+| 0 | 162 | 13 | 8.0% | 66.6 | 79.5 |
+| 1 | 25 | 0 | 0.0% | 54.9 | 73.5 |
+| 2 to 3 | 52 | 5 | 9.6% | 32.6 | 77.3 |
+| 4 to 5 | 37 | 4 | 10.8% | 31.6 | 88.3 |
+| 6 to 7 | 98 | 30 | **30.6%** | 31.0 | 86.9 |
+
+Our pipeline folds the binder chain single-sequence. For a de novo design with no
+homologs that is the correct protocol, and there our numbers track Adaptyv's
+closely. For an EGF-domain mimetic it withholds the deep alignment that design
+legitimately has, and AlphaFold cannot resolve disulfide topology without it.
+Correlation between cysteine count and the gap between their scores and ours is
+**+0.751**, and the two pipelines move in opposite directions with it: **-0.586**
+for ours against **+0.352** for theirs.
+
+**The confound is that the class we cannot fold is the class that binds.**
+Disulfide-rich designs bind at 25.2% against 7.5%, because an EGF mimetic binds
+EGFR for the reason EGF does. So **139 of 378 designs, 37% of the set and 66% of
+all the binders, were scored by a configuration that cannot represent them**, and
+the pipeline assigns its lowest confidence to the designs most likely to bind.
+Anyone using these numbers should know that before they use them.
+
+## Stratifying changes who the null belongs to
+
+The same split applied to Claim A, binary discrimination. Reproduce with
+`scripts/design_class_confound.py`.
+
+| stratum | binders | `ipsae` (ours) | `iptm` (ours) | `iptm` (Adaptyv's) |
+|---|---|---|---|---|
+| cysteine-poor | 18 | **0.708 [0.526, 0.871]** | 0.594 [0.438, 0.738] | 0.527 [0.373, 0.676] |
+| cysteine-rich | 35 | 0.512 [0.398, 0.622] | 0.451 [0.343, 0.558] | 0.521 [0.410, 0.633] |
+| pooled | 53 | 0.512 [0.424, 0.604] | 0.484 [0.402, 0.568] | **0.636 [0.554, 0.715]** |
+
+Two things fall out, in opposite directions.
+
+**Adaptyv's own published discrimination does not survive stratification.** Their
+lessons preprint reports ipTM ROC AUC 0.64 on these designs, and we reproduce it
+at 0.636 pooled. Within each class it is 0.527 and 0.521, both covering 0.5. That
+is Simpson's paradox: their pipeline scores cysteine-rich designs highly,
+cysteine-rich designs bind more often, and pooling manufactures a discrimination
+present in neither class. **Both strata are powered to find a real effect** -- at
+a true AUC of 0.65 the Hanley-McNeil interval would clear 0.5 at 0.508 and 0.540
+respectively -- so this is an informative null, not an underpowered one.
+
+**And where our configuration is appropriate, ipSAE works.** Within cysteine-poor
+designs, AUC 0.708 with an interval that excludes 0.5. The primary metric does
+not, at 0.522 [0.378, 0.661]. That is consistent with the pre-registered ipSAE
+top-10 result below, and it is the most promising lead in this project.
+
+**It is also not claimable, and we are not claiming it.** The cysteine split was
+found after every outcome was known. However mechanistically motivated it is,
+that is a forking path, and the honest status of a post-hoc stratification is
+"hypothesis for the next dataset", not "finding". It needs its own
+pre-registration tested on designs this project has never touched.
 
 ## The one real exception
 
@@ -89,7 +165,11 @@ chance baseline of 0.078, so 9.9x). Cetuximab scFv recovers 0.320 to 0.800
 (mean 0.536 against 0.122, so 4.4x) and over-predicts the interface, with
 precision 0.11 to 0.24. Reproduce with `scripts/verify_controls.py`.
 
-Both nevertheless score as non-binders.
+Both nevertheless score as non-binders, and **that is now explained rather than
+merely noted**: Human EGF is a canonical EGF domain carrying six cysteines and
+three disulfides, and cetuximab scFv carries four. Both sit in the cysteine-rich
+class above. Their collapse is the clearest single instance of the confound, not
+a separate problem with how the controls were chosen.
 
 | control | KD | `pae_interface_mean` | `ipsae` | beats |
 |---|---|---|---|---|
@@ -160,7 +240,16 @@ affect how this should be read:
    and never the metric. Their low scores are more striking for it, not less.
 3. **65% of designs have binder pLDDT below 50.** AlphaFold does not believe two
    thirds of these designs fold at all, which is context for what the interface
-   scores are describing.
+   scores are describing. As of 2026-12-14 that number has an explanation: it is
+   concentrated in the disulfide-rich class our folding configuration cannot
+   represent. See the design-class sections above.
+4. **The predictions are faithful to the tool, and this is verified.** ColabFold
+   prints pLDDT, pTM and ipTM for every query's best model, and those logs were
+   captured for all 380 folds. Against our stored values: Spearman +0.9997, mean
+   absolute difference 0.0025, which is the log's own two-decimal rounding. Run
+   `scripts/verify_extraction_against_logs.py`. The gap against Adaptyv's numbers
+   is a difference between prediction protocols, not a recording error on either
+   side, and what their protocol was is not recoverable from their release.
 
 ---
 
@@ -168,7 +257,7 @@ affect how this should be read:
 
 ```bash
 uv sync
-uv run pytest        # 371 tests, no GPU, no network, about 40 seconds
+uv run pytest        # 384 tests, no GPU, no network, about 30 seconds
 uv run python scripts/run_step3.py --metrics results/tables/per_design_metrics.csv
 uv run --group figures python scripts/make_figures.py   # redraws the figure above
 ```
@@ -201,6 +290,9 @@ ANALYSIS_PLAN.md     pre-registered, committed before any statistic was computed
 PRIOR_ART.md         what BindCraft, EvoBind2 and UnibindMD claim, and on what evidence
 DECISIONS.md         running decision log, dated, one line each
 results/README.md    full numbers and all caveats
+scripts/             analysis entry points, including the reconciliation against
+                     Adaptyv's published AUC, the design-class stratification,
+                     and the check of our metrics against ColabFold's own logs
 results/tables/      per-design metrics (the analysis input), plus AUC, CI,
                      Spearman, decile calibration and the summary JSON
 results/figures/     the headline figure, light and dark
@@ -217,10 +309,15 @@ science, and both are here.
 
 ## Status
 
-Steps 0 through 3 are complete and the experiment has a result. Remaining work:
-the truncation analysis for the non-random assay selection
-(`ANALYSIS_PLAN.md` section 2a), an unpaired-MSA verification fold, and a
-molecular dynamics triage step that has not been started.
+Steps 0 through 3 are complete and the experiment has a result. The highest-value
+remaining work is a **pre-registration for the design-class stratification above**,
+tested on designs this project has not used, which is what would turn the ipSAE
+result from a lead into a finding. Also open: the truncation analysis for the
+non-random assay selection (`ANALYSIS_PLAN.md` section 2a), an unpaired-MSA
+verification fold, re-folding the disulfide-rich class with an alignment for the
+binder chain, evaluating the protein language model score that Adaptyv's preprint
+reports as its best metric at AUC 0.72 and which is untested here, and a molecular
+dynamics triage step that has not been started.
 
 ## Attribution
 

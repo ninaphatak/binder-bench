@@ -90,6 +90,42 @@ exactly 0.0000. That tie is the sharper fact. ipSAE assigns its floor value to
 the bottom sixth of the library at all. A confidence filter applied to these two
 controls would have discarded both.
 
+## The design-class confound, added 2026-12-14
+
+**Exploratory and post hoc. Not a result. It is here because it is a disclosure
+obligation on anyone reading the headline.**
+
+Cysteine count splits this library in two. 239 designs carry fewer than four
+cysteines and are de novo helical bundles with no natural homologs; 139 carry
+four or more and are disulfide-stabilised EGF-domain mimetics. The fold
+configuration gives the binder chain a single-sequence MSA, which is correct for
+the first group and withholds a real alignment from the second, and AlphaFold
+cannot resolve disulfide topology without one.
+
+- Correlation between cysteine count and the gap between Adaptyv's scores and
+  ours: **+0.751**. The pipelines move oppositely with it, **-0.586** for ours
+  against **+0.352** for theirs.
+- Median binder pLDDT falls from 66.6 at zero cysteines to 31.0 at six to seven,
+  while Adaptyv's **rises** from 79.5 to 86.9.
+- **The class we cannot fold is the class that binds**: 25.2% against 7.5%, so
+  139 of 378 designs, 37% of the set and **66% of all binders**, were scored by a
+  configuration that cannot represent them.
+- Both positive controls sit in that class. Human EGF carries six cysteines and
+  three disulfides; cetuximab scFv carries four. Their collapse is the clearest
+  instance of the confound, not a separate control-selection problem.
+
+Stratifying moves the null rather than removing it. Adaptyv's published ipTM AUC
+of 0.64, which we reproduce at 0.636 pooled, falls to 0.527 and 0.521 within the
+two classes, both covering 0.5, and both strata are powered to detect a true AUC
+of 0.65. Their pooled figure is a between-class effect. Meanwhile ipSAE reaches
+**0.708 [0.526, 0.871]** within the cysteine-poor class, which excludes 0.5 and
+is the strongest positive signal anywhere in this project.
+
+Neither of those is claimable. The split was found with every outcome already
+known, which is a forking path however good the mechanism sounds. The honest
+status is a hypothesis for a dataset this project has not used. Reproduce with
+`scripts/design_class_confound.py`.
+
 ## Caveats that belong in any writeup
 
 1. **Absolute values are not comparable to published ones.** `pae_interaction`

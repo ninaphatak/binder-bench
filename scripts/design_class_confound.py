@@ -106,6 +106,44 @@ def main() -> None:
     print()
     print("wrote results/tables/design_class_confound.csv")
 
+    print()
+    print("6. IS THE STRATIFIED NULL POWERED? Absence of significance is not")
+    print("   evidence of absence, so this has to be checked before the")
+    print("   within-class nulls can be read as informative.")
+    from binder_bench.stats import hanley_mcneil_se
+    for lab, s in (("cys-poor", j[~rich]), ("cys-rich", j[rich])):
+        npos, nneg = int(s.binds.sum()), int((~s.binds).sum())
+        for true_auc in (0.65, 0.70):
+            se = hanley_mcneil_se(true_auc, npos, nneg)
+            lo = true_auc - 1.96 * se
+            verdict = "would detect" if lo > 0.5 else "CANNOT detect"
+            print(f"   {lab:<9} n_pos={npos:>2} n_neg={nneg:>3}  true AUC {true_auc}: "
+                  f"CI low {lo:.3f}  {verdict}")
+    print("   Both strata clear 0.5 at a true AUC of 0.65, so a real moderate")
+    print("   effect inside either class would have been found. The within-class")
+    print("   null is informative rather than an underpowered shrug.")
+
+    print()
+    print("7. EVERY PRE-REGISTERED METRIC WITHIN EACH CLASS")
+    print("   The primary metric and ipSAE tell different stories, and ipSAE's")
+    print("   cysteine-poor result is the strongest positive signal in the")
+    print("   project. It is POST HOC and is not a claim: the split was found")
+    print("   after all outcomes were known.")
+    for col, lower, nm in (
+        ("pae_interface_mean", True, "pae_interface_mean (primary)"),
+        ("pae_interface_contacts_mean", True, "pae_interface_contacts_mean"),
+        ("iptm", False, "iptm"),
+        ("ipsae", False, "ipsae"),
+    ):
+        line = f"   {nm:<30}"
+        for lab, s in (("poor", j[~rich]), ("rich", j[rich]), ("pooled", j)):
+            e = bootstrap_auc(s[col].to_numpy(), s.binds.to_numpy(),
+                              lower_is_better=lower)
+            mark = "*" if not (e.ci_low <= 0.5 <= e.ci_high) else " "
+            line += f"  {lab} {e.value:.3f}[{e.ci_low:.2f},{e.ci_high:.2f}]{mark}"
+        print(line)
+    print("   * marks an interval that excludes 0.5.")
+
 
 if __name__ == "__main__":
     main()
